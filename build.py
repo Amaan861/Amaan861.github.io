@@ -149,7 +149,7 @@ home = """
 <section style="background:#f2f3e9;padding:65px 25px;border-radius:0 0 24px 24px;">
 <div style="max-width:1050px;margin:auto;display:flex;flex-wrap:wrap;align-items:center;gap:35px;">
 <div style="flex:1;min-width:270px;">
-<p style="color:#39704e;font-weight:bold;letter-spacing:3px;font-size:12px;">GROW NATURALLY • LIVE GREENER</p>
+<p style="color:#39704e;font-weight:bold;letter-spacing:3px;font-size:12px;">GROW NATURALLY | LIVE GREENER</p>
 <h1 style="font-size:clamp(42px,6vw,65px);margin:15px 0;">Your little space. Your green world.</h1>
 <p style="font-size:18px;color:#647269;">Discover simple ways to grow fresh vegetables, herbs and beautiful plants on your balcony, rooftop or at home.</p>
 <a href="/blog/" style="display:inline-block;background:#173f32;color:white;padding:13px 25px;border-radius:30px;text-decoration:none;font-weight:bold;margin-top:15px;">Explore Our Guides →</a>
