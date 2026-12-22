@@ -1,7 +1,7 @@
 import os, re, json, shutil, html
 from content import ARTICLES
 
-NAME = "Garam Garden"
+NAME = "Root & Rooftop"
 OWNER = os.getenv("GITHUB_REPOSITORY_OWNER", "example").lower()
 REPO = os.getenv("GITHUB_REPOSITORY", f"{OWNER}/{OWNER}.github.io")
 SITE = f"https://{OWNER}.github.io"
@@ -11,11 +11,110 @@ OUT = "public"
 e = html.escape
 slug = lambda s: s.lower().replace(" ", "-")
 
-CSS = """*{box-sizing:border-box}body{margin:0;font:18px/1.7 system-ui,sans-serif;color:#17261d;background:#fff}
-.w{max-width:44rem;margin:auto;padding:0 1.2rem}a{color:#176b3a}a:focus-visible,input:focus-visible{outline:3px solid #e2a400}
-header{border-bottom:4px solid #176b3a}nav{display:flex;flex-wrap:wrap;gap:1rem;padding-top:.8rem;padding-bottom:.8rem}nav a{text-decoration:none}nav .logo{font:700 1.3rem Georgia,serif;margin-right:auto}
-h1,h2,h3{font-family:Georgia,serif;line-height:1.25}h1{font-size:clamp(1.9rem,6vw,2.6rem)}li{margin:.3rem 0}.list{list-style:none;padding:0}.list li{border-top:1px solid #d9e5dc;padding:1rem 0}
-input{width:100%;font:inherit;padding:.6rem;border:1px solid #789}.crumb,small{font-size:.85rem}footer{margin-top:3rem;border-top:1px solid #d9e5dc;padding:1rem 0}"""
+CSS = "
+:root {
+  --green: #173f32;
+  --green2: #2e654b;
+  --cream: #f7f5ed;
+  --paper: #fffefa;
+  --ink: #26352d;
+  --muted: #69766d;
+  --line: #e2e8df;
+  --clay: #b97855;
+  --sage: #e3ebdf;
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  background: var(--cream);
+  color: var(--ink);
+  font: 16px/1.7 Inter, system-ui, sans-serif;
+}
+
+a {
+  color: var(--green2);
+  text-underline-offset: 4px;
+}
+
+a:hover { color: var(--clay); }
+
+.w {
+  width: min(1120px, calc(100% - 40px));
+  margin: auto;
+}
+
+header {
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+}
+
+nav {
+  min-height: 80px;
+  display: flex;
+  align-items: center;
+  gap: 26px;
+}
+
+nav a {
+  text-decoration: none;
+  font-weight: 600;
+}
+
+nav .logo {
+  font: bold 1.3rem Georgia, serif;
+  color: var(--green);
+  margin-right: auto;
+}
+
+h1, h2, h3 {
+  font-family: Georgia, serif;
+  color: var(--green);
+  line-height: 1.2;
+}
+
+h1 { font-size: clamp(38px, 5vw, 64px); }
+
+input {
+  width: 100%;
+  padding: 14px;
+  font: inherit;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.list {
+  list-style: none;
+  padding: 0;
+}
+
+.list li {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 22px;
+  margin: 15px 0;
+}
+
+footer {
+  margin-top: 4rem;
+  background: var(--green);
+  color: white;
+  padding: 35px 0;
+}
+
+footer a { color: white; }
+
+@media(max-width: 700px) {
+  .w { width: calc(100% - 30px); }
+  nav { flex-wrap: wrap; padding: 15px 0; }
+  nav a { font-size: 13px; }
+  h1 { font-size: 38px; }
+}
+"
 
 pages = []
 def page(path, title, desc, body, crumbs=(), schema=(), index=True):
@@ -45,8 +144,47 @@ def listing(arts):
 shutil.rmtree(OUT, ignore_errors=True)
 cats = sorted({a["cat"] for a in ARTICLES})
 catlinks = "<h2>Browse by topic</h2><ul>" + "".join(f'<li><a href="/category/{slug(c)}/">{c}</a></li>' for c in cats) + "</ul>"
-page("/", f"{NAME}: Home Gardening in Hot Climates", "Practical guides to growing vegetables and herbs on balconies and rooftops in hot weather.",
-     "<h1>Grow food on a hot balcony or rooftop</h1><p>Plain guides to pots, soil, water and crops for warm climates like Pakistan's.</p><h2>Guides</h2>"+listing(ARTICLES)+catlinks)
+
+home = """
+<section style="background:#f2f3e9;padding:65px 25px;border-radius:0 0 24px 24px;">
+<div style="max-width:1050px;margin:auto;display:flex;flex-wrap:wrap;align-items:center;gap:35px;">
+<div style="flex:1;min-width:270px;">
+<p style="color:#39704e;font-weight:bold;letter-spacing:3px;font-size:12px;">GROW NATURALLY • LIVE GREENER</p>
+<h1 style="font-size:clamp(42px,6vw,65px);margin:15px 0;">Your little space. Your green world.</h1>
+<p style="font-size:18px;color:#647269;">Discover simple ways to grow fresh vegetables, herbs and beautiful plants on your balcony, rooftop or at home.</p>
+<a href="/blog/" style="display:inline-block;background:#173f32;color:white;padding:13px 25px;border-radius:30px;text-decoration:none;font-weight:bold;margin-top:15px;">Explore Our Guides →</a>
+<a href="/about/" style="display:inline-block;margin-left:12px;text-decoration:none;font-weight:bold;">Our Story</a>
+</div>
+<div style="flex:1;min-width:270px;background:#dce8d7;border-radius:25px;min-height:330px;display:flex;align-items:center;justify-content:center;">
+<div style="text-align:center;font-size:100px;">
+🌿<br>🪴🌱🪴
+<p style="font:italic 20px Georgia;color:#173f32;">Grow where you live.</p>
+</div>
+</div>
+</div>
+</section>
+
+<section style="max-width:1050px;margin:65px auto;padding:0 20px;">
+<p style="color:#39704e;font-weight:bold;letter-spacing:2px;">WELCOME TO ROOT & ROOFTOP</p>
+<h2 style="font-size:38px;">Make Every Space a Growing Space</h2>
+<p style="color:#69766d;max-width:650px;">Gardening doesn't require a huge backyard. With the right knowledge, even a small balcony can become a productive green space.</p>
+</section>
+
+<section style="max-width:1050px;margin:65px auto;padding:0 20px;">
+<h2 style="font-size:35px;">Explore Our Gardening Guides</h2>
+<p style="color:#69766d;">Practical advice to help you grow with confidence.</p>
+""" + listing(ARTICLES) + """
+</section>
+
+<section style="background:#173f32;color:white;padding:45px 25px;text-align:center;margin-top:60px;">
+<h2 style="color:white;font-size:35px;">Ready to Grow Something Green?</h2>
+<p>Start your gardening journey with simple, practical guides.</p>
+<a href="/blog/" style="display:inline-block;background:#f2f3e9;color:#173f32;padding:13px 25px;border-radius:30px;text-decoration:none;font-weight:bold;">Start Exploring →</a>
+</section>
+"""
+
+page("/", f"{NAME} | Balcony & Rooftop Gardening", "Practical guides to growing vegetables and herbs on balconies and rooftops in hot weather.", home)
+
 page("/blog/", f"Gardening Blog | {NAME}", "All container gardening, vegetable and plant care guides.", "<h1>Blog</h1>"+listing(ARTICLES)+catlinks, [("Blog","/blog/")])
 for c in cats:
     p = f"/category/{slug(c)}/"
