@@ -11,7 +11,7 @@ OUT = "public"
 e = html.escape
 slug = lambda s: s.lower().replace(" ", "-")
 
-CSS = "
+CSS = """
 :root {
   --green: #173f32;
   --green2: #2e654b;
