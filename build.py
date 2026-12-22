@@ -114,7 +114,7 @@ footer a { color: white; }
   nav a { font-size: 13px; }
   h1 { font-size: 38px; }
 }
-"
+"""
 
 pages = []
 def page(path, title, desc, body, crumbs=(), schema=(), index=True):
@@ -152,12 +152,12 @@ home = """
 <p style="color:#39704e;font-weight:bold;letter-spacing:3px;font-size:12px;">GROW NATURALLY | LIVE GREENER</p>
 <h1 style="font-size:clamp(42px,6vw,65px);margin:15px 0;">Your little space. Your green world.</h1>
 <p style="font-size:18px;color:#647269;">Discover simple ways to grow fresh vegetables, herbs and beautiful plants on your balcony, rooftop or at home.</p>
-<a href="/blog/" style="display:inline-block;background:#173f32;color:white;padding:13px 25px;border-radius:30px;text-decoration:none;font-weight:bold;margin-top:15px;">Explore Our Guides →</a>
+<a href="/blog/" style="display:inline-block;background:#173f32;color:white;padding:13px 25px;border-radius:30px;text-decoration:none;font-weight:bold;margin-top:15px;">Explore Our Guides</a>
 <a href="/about/" style="display:inline-block;margin-left:12px;text-decoration:none;font-weight:bold;">Our Story</a>
 </div>
 <div style="flex:1;min-width:270px;background:#dce8d7;border-radius:25px;min-height:330px;display:flex;align-items:center;justify-content:center;">
 <div style="text-align:center;font-size:100px;">
-🌿<br>🪴🌱🪴
+<p style="font-size:28px;font-weight:bold;color:#173f32;">Green Space</p>
 <p style="font:italic 20px Georgia;color:#173f32;">Grow where you live.</p>
 </div>
 </div>
@@ -200,6 +200,7 @@ static = {
 "contact":("Contact",f'<p>We would love to hear from you! Whether you have a gardening question, a suggestion, feedback or an idea for our website, feel free to get in touch.</p><p>For questions or corrections, you can <a href="https://github.com/{REPO}/issues/new">contact us through GitHub</a>. Please avoid sharing private or sensitive information in public messages.</p>'),
 "privacy":("Privacy Policy",'<p>Your privacy matters to us. This website does not offer user accounts or comment forms. It is hosted on GitHub Pages, which may collect technical information such as visitor IP addresses for security and service operation.</p>'+('<p>We use Google Analytics to understand website traffic and improve our content. Analytics may use cookies. You can manage cookies through your browser settings.</p>' if GA_ID else '<p>We do not currently use Google Analytics or other analytics tracking tools.</p>')),
 "terms":("Terms and Conditions","<p>The information on Root & Rooftop is provided for general educational purposes. Gardening results may vary depending on climate, location, soil and growing conditions. We cannot guarantee specific results.</p><p>Always consider safety before gardening, especially when working on balconies and rooftops. Please do not republish our articles without permission. External websites are governed by their own terms and policies.</p>"),
+}
 for s,(t,b) in static.items():
     page(f"/{s}/", f"{t} | {NAME}", f"{t} for {NAME}, a hot-climate home gardening guide.", f"<h1>{t}</h1>{b}", [(t,f"/{s}/")])
 
