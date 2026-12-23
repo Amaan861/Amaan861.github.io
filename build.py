@@ -5,7 +5,7 @@ from content import ARTICLES
 NAME = "Root & Rooftop"
 SITE = f"https://{os.getenv('GITHUB_REPOSITORY_OWNER','amaan861').lower()}.github.io"
 GA_ID = ""          # Google Analytics 4 ID
-GSC_TOKEN = ""      # Search Console HTML tag value
+GSC_TOKEN = "yuaWQXzUNMmHLssZvbaTXMTNiXK6wmq1sf8uA9y94mQ"      # Search Console HTML tag value
 WEB3FORMS_KEY = ""  # free access key from web3forms.com; enables email delivery
 OUT = "public"
 ISSUES = "https://github.com/Amaan861/Amaan861.github.io/issues/new"
