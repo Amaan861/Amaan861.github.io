@@ -1,215 +1,126 @@
-import os, re, json, shutil, html
+import os, re, json, shutil
+from html import escape as e
 from content import ARTICLES
 
 NAME = "Root & Rooftop"
-OWNER = os.getenv("GITHUB_REPOSITORY_OWNER", "example").lower()
-REPO = os.getenv("GITHUB_REPOSITORY", f"{OWNER}/{OWNER}.github.io")
-SITE = f"https://{OWNER}.github.io"
-GA_ID = ""      # Google Analytics 4 ID, e.g. G-XXXXXXX
-GSC_TOKEN = ""  # Search Console "HTML tag" content value
+SITE = f"https://{os.getenv('GITHUB_REPOSITORY_OWNER','amaan861').lower()}.github.io"
+GA_ID = ""          # Google Analytics 4 ID
+GSC_TOKEN = ""      # Search Console HTML tag value
+FORM_ENDPOINT = ""  # e.g. https://formspree.io/f/xxxx
 OUT = "public"
-e = html.escape
-slug = lambda s: s.lower().replace(" ", "-")
+ISSUES = "https://github.com/Amaan861/Amaan861.github.io/issues/new"
 
-CSS = """
-:root {
-  --green: #173f32;
-  --green2: #2e654b;
-  --cream: #f7f5ed;
-  --paper: #fffefa;
-  --ink: #26352d;
-  --muted: #69766d;
-  --line: #e2e8df;
-  --clay: #b97855;
-  --sage: #e3ebdf;
-}
+def img(path, w=900):
+    return f"https://images.pexels.com/photos/{path}?auto=compress&cs=tinysrgb&w={w}"
+HERO = "31033691/pexels-photo-31033691/free-photo-of-charming-urban-balcony-with-lush-greenery.jpeg"
+HANG = "33062435/pexels-photo-33062435/free-photo-of-beautiful-hanging-basket-of-greenery-in-sunlit-garden.jpeg"
+HERB = "16386051/pexels-photo-16386051/free-photo-of-plant-in-a-pot.jpeg"
+CAN = "4750270/pexels-photo-4750270.jpeg"
+VEG = "17903072/pexels-photo-17903072/free-photo-of-man-watering-a-vegetable-garden-using-a-hose.jpeg"
+SOIL = "11534104/pexels-photo-11534104.jpeg"
+PICS = {"balcony-vegetable-garden-beginners": (HERB, "Potted herb on a sunny windowsill"),
+  "summer-vegetables-pakistan": (VEG, "Man watering a vegetable garden with a hose"),
+  "watering-plants-hot-weather": (CAN, "Woman watering plants with a metal watering can"),
+  "potting-mix-for-containers": (SOIL, "Gardener watering young plants in soil")}
+CATS = {"Container Gardening": (HANG, "Pots, drainage and soil for balconies and terraces."),
+  "Vegetables": (VEG, "What to grow, and when, in a warm climate."),
+  "Plant Care": (CAN, "Watering and looking after plants through the heat.")}
+slug = lambda s: re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")
 
-* { box-sizing: border-box; }
-
-html { scroll-behavior: smooth; }
-
-body {
-  margin: 0;
-  background: var(--cream);
-  color: var(--ink);
-  font: 16px/1.7 Inter, system-ui, sans-serif;
-}
-
-a {
-  color: var(--green2);
-  text-underline-offset: 4px;
-}
-
-a:hover { color: var(--clay); }
-
-.w {
-  width: min(1120px, calc(100% - 40px));
-  margin: auto;
-}
-
-header {
-  background: var(--paper);
-  border-bottom: 1px solid var(--line);
-}
-
-nav {
-  min-height: 80px;
-  display: flex;
-  align-items: center;
-  gap: 26px;
-}
-
-nav a {
-  text-decoration: none;
-  font-weight: 600;
-}
-
-nav .logo {
-  font: bold 1.3rem Georgia, serif;
-  color: var(--green);
-  margin-right: auto;
-}
-
-h1, h2, h3 {
-  font-family: Georgia, serif;
-  color: var(--green);
-  line-height: 1.2;
-}
-
-h1 { font-size: clamp(38px, 5vw, 64px); }
-
-input {
-  width: 100%;
-  padding: 14px;
-  font: inherit;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-}
-
-.list {
-  list-style: none;
-  padding: 0;
-}
-
-.list li {
-  background: var(--paper);
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  padding: 22px;
-  margin: 15px 0;
-}
-
-footer {
-  margin-top: 4rem;
-  background: var(--green);
-  color: white;
-  padding: 35px 0;
-}
-
-footer a { color: white; }
-
-@media(max-width: 700px) {
-  .w { width: calc(100% - 30px); }
-  nav { flex-wrap: wrap; padding: 15px 0; }
-  nav a { font-size: 13px; }
-  h1 { font-size: 38px; }
-}
-"""
+def pic(p, alt, w=900, eager=False):
+    return f'<img src="{img(p,w)}" alt="{e(alt)}" width="{w}" height="{w*2//3}" loading="{"eager" if eager else "lazy"}">'
+def cards(arts, cls=""):
+    return f'<div class="grid {cls}">' + "".join(
+      f'<article class="card" data-cat="{e(a["cat"])}">{pic(*PICS.get(a["slug"],(HANG,"Garden plants")),700)}<p class="cat">{a["cat"]}</p><h3><a href="/blog/{a["slug"]}/">{e(a["title"])}</a></h3><p>{e(a["meta"])}</p></article>' for a in arts) + "</div>"
+def band(title, text, label, url):
+    return f'<section class="band"><div class="w"><h2>{title}</h2><p>{text}</p><a class="btn light" href="{url}">{label}</a></div></section>'
+def intro(title, text):
+    return f'<div class="w intro"><h1>{title}</h1><p class="lead">{text}</p></div>'
 
 pages = []
-def page(path, title, desc, body, crumbs=(), schema=(), index=True):
+def page(path, title, desc, body, crumbs=(), schema=(), image=HERO, index=True):
     url = SITE + path
     data = [{"@context":"https://schema.org","@type":"Organization","name":NAME,"url":SITE+"/"}, *schema]
     trail = ""
     if crumbs:
         items = [("Home","/"), *crumbs]
-        trail = '<p class="crumb">' + " / ".join(f'<a href="{u}">{e(n)}</a>' for n,u in items[:-1]) + f" / {e(items[-1][0])}</p>"
+        trail = '<nav class="w crumbs" aria-label="Breadcrumb">' + " / ".join(f'<a href="{u}">{e(n)}</a>' for n,u in items[:-1]) + f' / <span>{e(items[-1][0])}</span></nav>'
         data.append({"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":i+1,"name":n,"item":SITE+u} for i,(n,u) in enumerate(items)]})
-    head = f'<title>{e(title)}</title><meta name="description" content="{e(desc)}">'
-    head += f'<link rel="canonical" href="{url}">' if index else '<meta name="robots" content="noindex">'
-    head += "".join(f'<meta property="og:{k}" content="{e(v)}">' for k,v in [("title",title),("description",desc),("url",url),("type","article" if path.startswith("/blog/") and path!="/blog/" else "website"),("site_name",NAME)])
-    if GSC_TOKEN: head += f'<meta name="google-site-verification" content="{GSC_TOKEN}">'
-    if GA_ID: head += f'<script async src="https://www.googletagmanager.com/gtag/js?id={GA_ID}"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments)}}gtag("js",new Date());gtag("config","{GA_ID}")</script>'
-    head += "".join(f'<script type="application/ld+json">{json.dumps(d)}</script>' for d in data)
-    nav = "".join(f'<a href="{u}">{n}</a>' for n,u in [("Blog","/blog/"),("Search","/search/"),("About","/about/"),("Contact","/contact/")])
-    out = f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">{head}<style>{CSS}</style></head><body><header><nav class="w"><a class="logo" href="/">{NAME}</a>{nav}</nav></header><main class="w">{trail}{body}</main><footer class="w"><a href="/privacy/">Privacy Policy</a> and <a href="/terms/">Terms and Conditions</a></footer></body></html>'
-    f = OUT + (path + "index.html" if path.endswith("/") else path)
+    meta = f'<title>{e(title)}</title><meta name="description" content="{e(desc)}">'
+    meta += f'<link rel="canonical" href="{url}">' if index else '<meta name="robots" content="noindex">'
+    kind = "article" if schema and schema[0]["@type"]=="Article" else "website"
+    for k,v in [("title",title),("description",desc),("url",url),("type",kind),("site_name",NAME),("image",img(image,1200))]:
+        meta += f'<meta property="og:{k}" content="{e(v)}">'
+    meta += '<meta name="twitter:card" content="summary_large_image">'
+    if GSC_TOKEN: meta += f'<meta name="google-site-verification" content="{GSC_TOKEN}">'
+    if GA_ID: meta += f'<script async src="https://www.googletagmanager.com/gtag/js?id={GA_ID}"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments)}}gtag("js",new Date());gtag("config","{GA_ID}")</script>'
+    meta += "".join(f'<script type="application/ld+json">{json.dumps(d)}</script>' for d in data)
+    links = "".join(f'<a href="{u}"{" aria-current=page" if u==path else ""}>{n}</a>' for n,u in [("Home","/"),("Blog","/blog/"),("About Us","/about/"),("Contact Us","/contact/")])
+    topics = "".join(f'<a href="/category/{slug(c)}/">{c}</a>' for c in CATS)
+    html = f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">{meta}
+<link rel="icon" href="/favicon.svg"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&family=Fraunces:opsz,wght@9..144,500&display=swap"><link rel="stylesheet" href="/style.css"></head><body>
+<header><div class="w bar"><a class="logo" href="/">{NAME}</a><button aria-expanded="false" aria-controls="menu" onclick="this.setAttribute('aria-expanded',document.getElementById('menu').classList.toggle('open'))">Menu</button>
+<div id="menu"><nav aria-label="Main">{links}</nav><form action="/blog/" role="search"><input type="search" name="q" placeholder="Search guides" aria-label="Search guides"></form></div></div></header>
+<main>{trail}{body}</main>
+<footer><div class="w cols"><div><a class="logo" href="/">{NAME}</a><p>Practical gardening for balconies, rooftops and small homes in warm climates.</p></div>
+<div><h2>Quick links</h2>{links}</div><div><h2>Topics</h2>{topics}</div><div><h2>Legal</h2><a href="/privacy/">Privacy Policy</a><a href="/terms/">Terms and Conditions</a></div></div><p class="w">© 2026 {NAME}</p></footer></body></html>'''
+    f = OUT + path + ("index.html" if path.endswith("/") else "")
     os.makedirs(os.path.dirname(f), exist_ok=True)
-    open(f,"w",encoding="utf-8").write(out)
+    open(f,"w",encoding="utf-8").write(html)
     if index: pages.append(url)
 
-def listing(arts):
-    return '<ul class="list">' + "".join(f'<li><a href="/blog/{a["slug"]}/">{e(a["title"])}</a><br>{e(a["meta"])}</li>' for a in arts) + "</ul>"
+shutil.rmtree(OUT, ignore_errors=True); os.makedirs(OUT)
+topics = '<div class="grid">' + "".join(f'<a class="topic" href="/category/{slug(c)}/">{pic(p,c,700)}<h3>{c}</h3><p>{t}</p></a>' for c,(p,t) in CATS.items()) + "</div>"
 
-shutil.rmtree(OUT, ignore_errors=True)
-cats = sorted({a["cat"] for a in ARTICLES})
-catlinks = "<h2>Browse by topic</h2><ul>" + "".join(f'<li><a href="/category/{slug(c)}/">{c}</a></li>' for c in cats) + "</ul>"
+page("/", f"{NAME} | Balcony and Rooftop Gardening", "Practical guides to growing vegetables and herbs on balconies and rooftops in hot weather.", f'''
+<section class="w hero"><div><h1>Grow a garden where you live</h1><p class="lead">Clear, practical advice for growing herbs, vegetables and greenery on balconies and rooftops, even under a strong sun.</p><a class="btn" href="/blog/">Read the guides</a> <a class="btn line" href="/about/">About us</a></div>{pic(HERO,"City balcony filled with green plants",1100,True)}</section>
+<section class="w split">{pic(HANG,"Hanging basket of greenery in sunlight")}<div><h2>Small spaces can be productive</h2><p>You don’t need a backyard. {NAME} helps beginners choose containers, mix soil and care for plants one season at a time.</p><a href="/about/">Read our story</a></div></section>
+<section class="w"><h2>Featured guides</h2>{cards([ARTICLES[0],ARTICLES[3]],"two")}</section>
+<section class="tint"><div class="w"><h2>Popular categories</h2>{topics}</div></section>
+<section class="w"><h2>Latest articles</h2>{cards(ARTICLES[1:3],"two")}</section>
+<section class="w tips"><h2>Three habits for hot weather</h2><ul><li><strong>Check before watering.</strong> Push a finger into the mix; water if it is dry.</li><li><strong>Water early.</strong> Morning watering is usually best.</li><li><strong>Cover the soil.</strong> Dry leaves or straw slow evaporation.</li></ul></section>
+{band("Start with a few pots","Learn how your space behaves, then add more.","Read the beginner guide","/blog/balcony-vegetable-garden-beginners/")}''')
 
-home = """
-<section style="background:#f2f3e9;padding:65px 25px;border-radius:0 0 24px 24px;">
-<div style="max-width:1050px;margin:auto;display:flex;flex-wrap:wrap;align-items:center;gap:35px;">
-<div style="flex:1;min-width:270px;">
-<p style="color:#39704e;font-weight:bold;letter-spacing:3px;font-size:12px;">GROW NATURALLY | LIVE GREENER</p>
-<h1 style="font-size:clamp(42px,6vw,65px);margin:15px 0;">Your little space. Your green world.</h1>
-<p style="font-size:18px;color:#647269;">Discover simple ways to grow fresh vegetables, herbs and beautiful plants on your balcony, rooftop or at home.</p>
-<a href="/blog/" style="display:inline-block;background:#173f32;color:white;padding:13px 25px;border-radius:30px;text-decoration:none;font-weight:bold;margin-top:15px;">Explore Our Guides</a>
-<a href="/about/" style="display:inline-block;margin-left:12px;text-decoration:none;font-weight:bold;">Our Story</a>
-</div>
-<div style="flex:1;min-width:270px;background:#dce8d7;border-radius:25px;min-height:330px;display:flex;align-items:center;justify-content:center;">
-<div style="text-align:center;font-size:100px;">
-<p style="font-size:28px;font-weight:bold;color:#173f32;">Green Space</p>
-<p style="font:italic 20px Georgia;color:#173f32;">Grow where you live.</p>
-</div>
-</div>
-</div>
-</section>
+chips = "".join(f'<button class="chip" data-c="{c}">{c}</button>' for c in ["All",*CATS])
+page("/blog/", f"Gardening Blog | {NAME}", "All container gardening, vegetable and plant care guides.", intro("Gardening blog","Search the guides or pick a topic.") + f'''
+<section class="w"><input id="q" type="search" placeholder="Search articles" aria-label="Search articles"><div class="chips">{chips}</div>{cards(ARTICLES)}<p id="none" role="status" hidden>No articles match. Try another word or choose All.</p></section>
+<script>let c="All";const q=document.getElementById("q");q.value=new URLSearchParams(location.search).get("q")||"";
+function f(){{let n=0;document.querySelectorAll(".card").forEach(x=>{{const s=(c=="All"||x.dataset.cat==c)&&x.textContent.toLowerCase().includes(q.value.toLowerCase().trim());x.hidden=!s;n+=s}});document.getElementById("none").hidden=n>0;
+document.querySelectorAll(".chip").forEach(b=>b.setAttribute("aria-pressed",b.dataset.c==c))}}
+q.oninput=f;document.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{{c=b.dataset.c;f()}});f()</script>''', [("Blog","/blog/")])
 
-<section style="max-width:1050px;margin:65px auto;padding:0 20px;">
-<p style="color:#39704e;font-weight:bold;letter-spacing:2px;">WELCOME TO ROOT & ROOFTOP</p>
-<h2 style="font-size:38px;">Make Every Space a Growing Space</h2>
-<p style="color:#69766d;max-width:650px;">Gardening doesn't require a huge backyard. With the right knowledge, even a small balcony can become a productive green space.</p>
-</section>
+for c,(p,t) in CATS.items():
+    u=f"/category/{slug(c)}/"
+    page(u, f"{c} Guides | {NAME}", f"{c}: {t}", intro(c,t)+f'<section class="w">{cards([a for a in ARTICLES if a["cat"]==c])}</section>', [("Blog","/blog/"),(c,u)], image=p)
 
-<section style="max-width:1050px;margin:65px auto;padding:0 20px;">
-<h2 style="font-size:35px;">Explore Our Gardening Guides</h2>
-<p style="color:#69766d;">Practical advice to help you grow with confidence.</p>
-""" + listing(ARTICLES) + """
-</section>
-
-<section style="background:#173f32;color:white;padding:45px 25px;text-align:center;margin-top:60px;">
-<h2 style="color:white;font-size:35px;">Ready to Grow Something Green?</h2>
-<p>Start your gardening journey with simple, practical guides.</p>
-<a href="/blog/" style="display:inline-block;background:#f2f3e9;color:#173f32;padding:13px 25px;border-radius:30px;text-decoration:none;font-weight:bold;">Start Exploring →</a>
-</section>
-"""
-
-page("/", f"{NAME} | Balcony & Rooftop Gardening", "Practical guides to growing vegetables and herbs on balconies and rooftops in hot weather.", home)
-
-page("/blog/", f"Gardening Blog | {NAME}", "All container gardening, vegetable and plant care guides.", "<h1>Blog</h1>"+listing(ARTICLES)+catlinks, [("Blog","/blog/")])
-for c in cats:
-    p = f"/category/{slug(c)}/"
-    page(p, f"{c} Guides | {NAME}", f"{c} articles for gardeners in hot climates.", f"<h1>{c}</h1>"+listing([a for a in ARTICLES if a["cat"]==c]), [("Blog","/blog/"),(c,p)])
 for a in ARTICLES:
-    p = f'/blog/{a["slug"]}/'
-    art = f'<svg viewBox="0 0 600 140" width="100%" role="img" aria-label="Seedlings growing in three terracotta pots"><g fill="#a4512f"><path d="M80 80h80l-12 55H92zM260 80h80l-12 55h-56zM440 80h80l-12 55h-56z"/></g><g stroke="#176b3a" stroke-width="7" fill="none"><path d="M120 80V35q-30-5-35-25 30 0 35 25q10-25 38-22-8 25-38 22M300 80V35q-30-5-35-25 30 0 35 25q10-25 38-22-8 25-38 22M480 80V35q-30-5-35-25 30 0 35 25q10-25 38-22-8 25-38 22"/></g></svg>'
-    schema = {"@context":"https://schema.org","@type":"Article","headline":a["title"],"description":a["meta"],"datePublished":a["date"],"author":{"@type":"Organization","name":NAME},"mainEntityOfPage":SITE+p}
-    page(p, f'{a["title"]} | {NAME}', a["meta"], f'<article><h1>{a["title"]}</h1><small>Published {a["date"]}</small>{art}{a["body"]}</article>', [("Blog","/blog/"),(a["title"],p)], [schema])
+    u=f'/blog/{a["slug"]}/'; p,alt=PICS.get(a["slug"],(HANG,"Garden plants")); toc=[]
+    def mark(m):
+        toc.append((slug(m[1]),m[1])); return f'<h2 id="{slug(m[1])}">{m[1]}</h2>'
+    text=re.sub(r"<h2>(.*?)</h2>",mark,a["body"])
+    side='<aside><h2>In this guide</h2>'+"".join(f'<a href="#{i}">{t}</a>' for i,t in toc)+'</aside>'
+    rel=sorted([x for x in ARTICLES if x is not a], key=lambda x:x["cat"]!=a["cat"])[:3]
+    schema={"@context":"https://schema.org","@type":"Article","headline":a["title"],"description":a["meta"],"image":img(p,1200),"datePublished":a["date"],"author":{"@type":"Organization","name":NAME},"mainEntityOfPage":SITE+u}
+    page(u, f'{a["title"]} | {NAME}', a["meta"], f'''<article><div class="w intro"><h1>{e(a["title"])}</h1><p><a href="/category/{slug(a["cat"])}/">{a["cat"]}</a>, published <time>{a["date"]}</time></p></div><div class="w feature">{pic(p,alt,1200,True)}</div><div class="w post">{side}<div class="prose">{text}</div></div></article>
+<section class="w"><h2>Related articles</h2>{cards(rel)}</section>''', [("Blog","/blog/"),(a["title"],u)], [schema], p)
 
-static = {
-"about":("About",f"<p>Welcome to {NAME}, a space dedicated to making gardening simple, practical and enjoyable for everyone. We believe you don't need a large garden to grow something beautiful. A balcony, rooftop or even a small corner of your home can become a green space.</p><p>Here, you'll find helpful guides on growing vegetables, herbs and plants, choosing the right containers, improving soil and caring for plants in different weather conditions.</p><p>Our goal is to help beginners learn, experiment and grow with confidence, one plant at a time.</p>"),
-"contact":("Contact",f'<p>We would love to hear from you! Whether you have a gardening question, a suggestion, feedback or an idea for our website, feel free to get in touch.</p><p>For questions or corrections, you can <a href="https://github.com/{REPO}/issues/new">contact us through GitHub</a>. Please avoid sharing private or sensitive information in public messages.</p>'),
-"privacy":("Privacy Policy",'<p>Your privacy matters to us. This website does not offer user accounts or comment forms. It is hosted on GitHub Pages, which may collect technical information such as visitor IP addresses for security and service operation.</p>'+('<p>We use Google Analytics to understand website traffic and improve our content. Analytics may use cookies. You can manage cookies through your browser settings.</p>' if GA_ID else '<p>We do not currently use Google Analytics or other analytics tracking tools.</p>')),
-"terms":("Terms and Conditions","<p>The information on Root & Rooftop is provided for general educational purposes. Gardening results may vary depending on climate, location, soil and growing conditions. We cannot guarantee specific results.</p><p>Always consider safety before gardening, especially when working on balconies and rooftops. Please do not republish our articles without permission. External websites are governed by their own terms and policies.</p>"),
-}
-for s,(t,b) in static.items():
-    page(f"/{s}/", f"{t} | {NAME}", f"{t} for {NAME}, a hot-climate home gardening guide.", f"<h1>{t}</h1>{b}", [(t,f"/{s}/")])
+page("/about/", f"About Us | {NAME}", "Why Root & Rooftop exists: simple, practical gardening help for small spaces.", intro("About Root & Rooftop","Making gardening simple, practical and enjoyable for people without a large garden.")+f'''
+<section class="w split">{pic(HERB,"Herb growing in a pot")}<div><h2>Our story</h2><p>A balcony, rooftop or a corner of your home can become a green space. {NAME} was made to help beginners learn, experiment and grow with confidence, one plant at a time.</p></div></section>
+<section class="tint"><div class="w cols"><div><h2>Our mission</h2><p>To explain gardening in plain language, with advice suited to hot weather and small spaces.</p></div><div><h2>Our vision</h2><p>More homes where something useful and green is growing.</p></div></div></section>
+<section class="w split"><div><h2>What we offer</h2><ul><li>Guides to growing vegetables and herbs</li><li>Help choosing containers and improving soil</li><li>Plant care advice for changing weather</li></ul></div>{pic(CAN,"Watering a home garden")}</section>
+{band("Ready to grow something?","Browse all our guides.","Visit the blog","/blog/")}''', [("About Us","/about/")])
 
-index = [{"t":a["title"],"u":f'/blog/{a["slug"]}/',"x":re.sub("<[^>]+>"," ",a["body"]).lower()+" "+a["title"].lower()} for a in ARTICLES]
-page("/search/", f"Search | {NAME}", "Search the gardening guides.", """<h1>Search</h1><label for="q">Search guides</label><input id="q" type="search"><ul id="r" class="list" aria-live="polite"></ul>
-<script>fetch('/search.json').then(r=>r.json()).then(d=>{const q=document.getElementById('q'),r=document.getElementById('r');q.oninput=()=>{const v=q.value.trim().toLowerCase();r.replaceChildren();if(!v)return;const m=d.filter(a=>a.x.includes(v));(m.length?m:[{t:'No matches. Try a shorter word.'}]).forEach(a=>{const li=document.createElement('li'),n=document.createElement(a.u?'a':'span');n.textContent=a.t;if(a.u)n.href=a.u;li.append(n);r.append(li)})}})</script>""", index=False)
-json.dump(index, open(f"{OUT}/search.json","w"))
-page("/404.html", f"Page not found | {NAME}", "Page not found.", '<h1>Page not found</h1><p><a href="/search/">Search the guides</a> or <a href="/">go to the homepage</a>.</p>', index=False)
-open(f"{OUT}/sitemap.xml","w").write('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+"".join(f"<url><loc>{u}</loc></url>" for u in pages)+"</urlset>")
-open(f"{OUT}/robots.txt","w").write(f"User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n")
-if os.path.isdir("static"): shutil.copytree("static", OUT, dirs_exist_ok=True)
-print(len(pages), "indexable pages built for", SITE)
+action = f'action="{FORM_ENDPOINT}" method="post"' if FORM_ENDPOINT else f'onsubmit="event.preventDefault();const d=new FormData(this);open(\'{ISSUES}?title=\'+encodeURIComponent(d.get(\'subject\'))+\'&body=\'+encodeURIComponent(d.get(\'name\')+\': \'+d.get(\'message\')),\'_blank\')"'
+note = "We read every message." if FORM_ENDPOINT else "Sending opens a public GitHub issue (a GitHub account is needed). Your email address is not included, so please don’t write private details."
+page("/contact/", f"Contact Us | {NAME}", "Send a gardening question, correction or idea to Root & Rooftop.", intro("Contact us","Ask a gardening question, report a correction or suggest a topic.")+f'''
+<section class="w contact"><div><h2>Before you write</h2><p>Tell us what you are growing, the pot size, how much sun it gets and your city.</p><h2>Contact information</h2><p><a href="{ISSUES}">Message us on GitHub</a></p></div>
+<form {action}><label>Name<input name="name" required></label><label>Email<input type="email" name="email" required></label><label>Subject<input name="subject" required></label><label>Message<textarea name="message" rows="6" required></textarea></label><p>{note}</p><button class="btn">Send message</button></form></section>''', [("Contact Us","/contact/")])
+
+for key,title,text in [("privacy","Privacy Policy",("This website has no user accounts or comments. GitHub Pages may collect technical data such as IP addresses. Fonts load from Google and photos from Pexels, so those services receive your request. "+("We use Google Analytics, which may use cookies." if GA_ID else "We do not use analytics tracking.")+(" Contact form messages are processed by our form provider." if FORM_ENDPOINT else " The contact form opens a public GitHub issue."))),
+  ("terms","Terms and Conditions","Information on Root & Rooftop is for general education. Results vary with climate, soil and conditions and cannot be guaranteed. Take care on balconies and rooftops. Please do not republish our articles without permission.")]:
+    page(f"/{key}/", f"{title} | {NAME}", f"{title} for {NAME}.", intro(title,text), [(title,f"/{key}/")])
+
+page("/404.html", f"Page not found | {NAME}", "This page does not exist.", intro("Page not found",'Try the <a href="/blog/">blog</a> or the <a href="/">home page</a>.'), index=False)
+shutil.copy("favicon.svg", OUT); shutil.copy("style.css", OUT)
+open(OUT+"/robots.txt","w").write(f"User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n")
+open(OUT+"/sitemap.xml","w").write('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+"".join(f"<url><loc>{u}</loc></url>" for u in pages)+"</urlset>")
