@@ -173,6 +173,6 @@ header {
   }
 }
 .contact > div:first-child {
-  position: static;
-  top: auto;
+ position: static !important;
+ top: auto !important;
 }
