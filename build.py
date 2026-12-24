@@ -64,7 +64,56 @@ def page(path, title, desc, body, crumbs=(), schema=(), image=HERO, index=True):
 <div id="menu"><nav aria-label="Main">{links}</nav><form action="/blog/" role="search"><input type="search" name="q" placeholder="Search guides" aria-label="Search guides"></form></div></div></header>
 <main id="main" tabindex="-1">{trail}{body}</main>
 <footer><div class="w cols"><div><a class="logo" href="/">{NAME}</a><p>Practical gardening for balconies, rooftops and small homes in warm climates.</p></div>
-<div><h2>Quick links</h2>{links}</div><div><h2>Topics</h2>{topics}</div><div><h2>Legal</h2><a href="/privacy/">Privacy Policy</a><a href="/terms/">Terms and Conditions</a></div></div><p class="w">© 2026 {NAME}</p></footer><script>addEventListener("keydown",e=>{{const m=document.getElementById("menu"),b=document.querySelector(".bar>button");if(e.key=="Escape"&&m.classList.contains("open")){{m.classList.remove("open");b.setAttribute("aria-expanded",false);b.focus()}}}})</script></body></html>'''
+<div><h2>Quick links</h2>{links}</div><div><h2>Topics</h2>{topics}</div><div><h2>Legal</h2><a href="/privacy/">Privacy Policy</a><a href="/terms/">Terms and Conditions</a></div></div><p class="w">© 2026 {NAME}</p></footer><script>addEventListener("keydown",e=>{{const m=document.getElementById("menu"),b=document.querySelector(".bar>button");if(e.key=="Escape"&&m.classList.contains("open")){{m.classList.remove("open");b.setAttribute("aria-expanded",false);b.focus()}}}})</script>
+<script>
+(() => {{
+  const style = document.createElement("style");
+  style.textContent = `
+    .scroll-reveal {{
+      opacity: 0 !important;
+      transform: translateY(28px);
+      animation: none !important;
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }}
+    .scroll-reveal.is-visible {{
+      opacity: 1 !important;
+      transform: translateY(0);
+    }}
+    @media (prefers-reduced-motion: reduce) {{
+      .scroll-reveal {{
+        opacity: 1 !important;
+        transform: none;
+        transition: none;
+      }}
+    }}
+  `;
+  document.head.appendChild(style);
+
+  const elements = document.querySelectorAll(
+    ".card, .topic, main > section:not(:first-child)"
+  );
+
+  if (!("IntersectionObserver" in window)) {{
+    elements.forEach(el => el.classList.add("is-visible"));
+    return;
+  }}
+
+  const observer = new IntersectionObserver((entries, obs) => {{
+    entries.forEach(entry => {{
+      if (entry.isIntersecting) {{
+        entry.target.classList.add("is-visible");
+        obs.unobserve(entry.target);
+      }}
+    }});
+  }}, {{ threshold: 0.12 }});
+
+  elements.forEach(el => {{
+    el.classList.add("scroll-reveal");
+    observer.observe(el);
+  }});
+}})();
+</script>
+</body></html>'''
     f = OUT + path + ("index.html" if path.endswith("/") else "")
     os.makedirs(os.path.dirname(f), exist_ok=True)
     open(f,"w",encoding="utf-8").write(html)
