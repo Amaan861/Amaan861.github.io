@@ -41,3 +41,134 @@ footer .logo{color:#fff;padding:0;margin-bottom:14px}footer h2{color:#fff;font-s
 #menu{display:none;width:100%;flex-direction:column;align-items:stretch;gap:12px;padding-bottom:18px}#menu.open{display:flex}nav{flex-direction:column;align-items:flex-start;gap:2px}header input{width:100%}}
 @media(max-width:760px){.hero,.split,.contact,.post{grid-template-columns:1fr}.post{gap:28px}.hero img{aspect-ratio:4/3}.feature img{aspect-ratio:3/2}aside{position:static}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+
+/* =================================
+   ROOT & ROOFTOP PAGE ANIMATIONS
+================================= */
+
+/* Header animation */
+header {
+  animation: headerReveal 0.7s ease both;
+}
+
+/* Homepage hero */
+.hero > div {
+  animation: slideUp 0.8s ease both;
+}
+
+.hero img {
+  animation: imageReveal 1s ease both;
+}
+
+/* About and split sections */
+.split > div {
+  animation: slideUp 0.8s ease both;
+}
+
+.split img {
+  animation: imageReveal 0.9s ease both;
+}
+
+/* Blog and category cards */
+.card,
+.topic {
+  animation: cardReveal 0.65s ease both;
+}
+
+.card:nth-child(2),
+.topic:nth-child(2) {
+  animation-delay: 0.12s;
+}
+
+.card:nth-child(3),
+.topic:nth-child(3) {
+  animation-delay: 0.24s;
+}
+
+.card:nth-child(4),
+.topic:nth-child(4) {
+  animation-delay: 0.36s;
+}
+
+/* Contact section */
+.contact > * {
+  animation: slideUp 0.8s ease both;
+}
+
+/* Blog article */
+.post {
+  animation: slideUp 0.8s ease both;
+}
+
+.post aside {
+  animation: fadeIn 0.9s ease both;
+}
+
+/* Page intro */
+.intro {
+  animation: slideUp 0.7s ease both;
+}
+
+/* Animation keyframes */
+@keyframes headerReveal {
+  from {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes imageReveal {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes cardReveal {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Accessibility: respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
