@@ -172,3 +172,7 @@ header {
     transition: none !important;
   }
 }
+.contact > div:first-child {
+  position: static;
+  top: auto;
+}
