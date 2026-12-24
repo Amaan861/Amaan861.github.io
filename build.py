@@ -6,7 +6,7 @@ NAME = "Root & Rooftop"
 SITE = f"https://{os.getenv('GITHUB_REPOSITORY_OWNER','amaan861').lower()}.github.io"
 GA_ID = ""          # Google Analytics 4 ID
 GSC_TOKEN = "yuaWQXzUNMmHLssZvbaTXMTNiXK6wmq1sf8uA9y94mQ"      # Search Console HTML tag value
-WEB3FORMS_KEY = ""  # free access key from web3forms.com; enables email delivery
+WEB3FORMS_KEY = "b41f0b9d-f091-43d8-bb23-b164d461b8d5"  # free access key from web3forms.com; enables email delivery
 OUT = "public"
 ISSUES = "https://github.com/Amaan861/Amaan861.github.io/issues/new"
 
